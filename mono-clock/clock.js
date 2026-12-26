@@ -5,7 +5,7 @@ let last='',timer,lock,held=false,waiting=false
 function draw(){
  const date=new Date(), parts=[date.getHours(),date.getMinutes(),date.getSeconds()].slice(0,f.sec.checked?3:2).map(n=>String(n).padStart(2,'0'))
  const w=box.clientWidth,h=box.clientHeight,mode=f.mode.value,vert=mode==='auto'?h>w:mode==='vertical'
- let angle=vert===(h>w)?0:mode==='left'?-90:90
+ let angle=mode==='row'?0:vert===(h>w)?0:mode==='left'?-90:90
  if(vert&&w>h&&screen.orientation?.angle===270)angle=-90
  const time=parts.join(vert?'\n':':'), key=[time,w,h,angle,f.bold.value,f.size.value].join('/')
  if(key===last)return
@@ -16,7 +16,7 @@ function draw(){
  face.style.fontSize='100px'
  const ratio=Math.min((angle?h:w)*.94/face.offsetWidth,(angle?w:h)*.94/face.offsetHeight)
  face.style.fontSize=ratio*f.size.value+'px'
- hint.style.bottom=angle===90?'auto':'0';hint.style.top=angle===90?'0':'auto';hint.style.right=angle===-90?'auto':'0';hint.style.left=angle===-90?'0':'auto';face.style.transform='rotate('+angle+'deg)'
+ hint.style.bottom=angle===-90?'auto':'0';hint.style.top=angle===-90?'0':'auto';hint.style.right=angle===90?'auto':'0';hint.style.left=angle===90?'0':'auto';face.style.transform='rotate('+angle+'deg)'
 }
 async function wake(){
  if(!f.awake.checked||document.hidden){if(lock)await lock.release();q('#notice').textContent='';return}
@@ -35,7 +35,7 @@ function openPanel(){;panel.showModal()}
 face.onpointerdown=e=>{held=false;clearTimeout(timer);timer=setTimeout(()=>{held=true;openPanel()},500)}
 for(const event of ['pointerup','pointercancel','pointerleave'])face.addEventListener(event,()=>clearTimeout(timer))
 face.oncontextmenu=e=>e.preventDefault()
-face.onclick=e=>{if(!e.detail)return openPanel();if(!held&&!panel.open){f.white.checked=!f.white.checked;apply()}}
+face.onclick=e=>{if(!e.detail)return openPanel();if(f.invert.checked&&!held&&!panel.open){f.white.checked=!f.white.checked;apply()}}
 hint.onclick=openPanel
 
 q('#done').onclick=()=>panel.close()
